@@ -1,0 +1,43 @@
+# In der Wiesen Süd – statische Seite (kein PHP)
+
+DirectoryIndex index.html
+Options -Indexes
+AddDefaultCharset UTF-8
+
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set X-Frame-Options "SAMEORIGIN"
+</IfModule>
+
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresByType text/html "access plus 1 hour"
+  ExpiresByType text/css "access plus 1 week"
+  ExpiresByType image/jpeg "access plus 1 month"
+</IfModule>
+
+# ------------------------------------------------------------------
+# Alte WordPress-Adressen auf die neue Seite umleiten.
+# RewriteBase = Ordner, in dem diese Datei liegt:
+#   Seite unter https://www.idws.at/info/  ->  RewriteBase /info/
+#   Seite direkt unter https://www.idws.at/ ->  RewriteBase /
+# ------------------------------------------------------------------
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteBase /info/
+
+  RewriteRule ^themengruppen(/.*)?$          index.html#raeume       [R=301,NE,L]
+  RewriteRule ^beiraete(/.*)?$               index.html#beiraete     [R=301,NE,L]
+  RewriteRule ^ueber-mich/?$                 index.html#nachbarschaft [R=301,NE,L]
+  RewriteRule ^ueber-mich/.+$                index.html              [R=301,L]
+  RewriteRule ^kontakt/?$                    index.html#kontakt      [R=301,NE,L]
+  RewriteRule ^datenschutzerklaerung/?$      datenschutz.html        [R=301,L]
+  RewriteRule ^impressum/?$                  impressum.html          [R=301,L]
+
+  # Alles andere aus WordPress (News, Termine, Feeds, wp-*, Kategorien …)
+  # was es nicht mehr gibt -> Startseite
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteRule ^.+$                           index.html              [R=301,L]
+</IfModule>
